@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Embedded so a single-file publish of the app stays a single file. -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.11" />
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.8.0" />
+  </ItemGroup>
+
+  <!--
+    The shared FOM library, built from source in a clone of hla-fom-lib beside this repository.
+    Override LxnHlaFomRoot for a clone elsewhere, preferably with an absolute path: a relative one is
+    resolved from this project's folder. Only this project references the library; the app and the
+    tests get it transitively. It is not in HLAFomReader.slnx, because a solution path cannot use the
+    property.
+  -->
+  <PropertyGroup>
+    <LxnHlaFomRoot Condition="'$(LxnHlaFomRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\hla-fom-lib\</LxnHlaFomRoot>
+    <!-- A separate property, because a -p: value of LxnHlaFomRoot cannot be reassigned here. -->
+    <_LxnHlaFomProject>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '$(LxnHlaFomRoot)', 'src\Lxn.Hla.Fom\Lxn.Hla.Fom.csproj'))</_LxnHlaFomProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(_LxnHlaFomProject)" />
+  </ItemGroup>
+
+  <!-- Without this, a missing clone gives one easy-to-miss warning followed by hundreds of type errors. -->
+  <Target Name="CheckLxnHlaFom" BeforeTargets="ResolveProjectReferences"
+          Condition="!Exists('$(_LxnHlaFomProject)')">
+    <Error Text="Lxn.Hla.Fom not found at '$(_LxnHlaFomProject)'. Clone hla-fom-lib beside HLAFomReader, or set LxnHlaFomRoot." />
+  </Target>
+
+</Project>

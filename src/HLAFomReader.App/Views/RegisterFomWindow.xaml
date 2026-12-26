@@ -1,0 +1,322 @@
+﻿<Window x:Class="HLAFomReader.App.Views.RegisterFomWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:HLAFomReader.App.Views"
+        Title="Register FOM"
+        Width="600" SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBackground}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="{StaticResource AppFontFamily}"
+        FontSize="{StaticResource FontSizeBody}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <!-- ResizeBorderThickness is 0 because the dialog sizes itself to its content; the 36 DIP caption still drags. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36"
+                      ResizeBorderThickness="0"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+
+
+        <!-- One of the two choices: a surface card so neither reads as the "small print" of the other. -->
+        <Style x:Key="ChoiceCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+
+        <Style x:Key="ChoiceHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+
+        <!-- Captions and file rows sit under the radio label, so they share its 24 DIP indent
+             (16 DIP box + the RadioButton's 8 DIP content padding). -->
+        <Style x:Key="ChoiceCaption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="24,2,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+
+        <!-- Field caption above a box, matching the PasswordWindow idiom. -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+
+        <!-- BasedOn is load-bearing: a keyed style would otherwise drop the theme's TextBox chrome. -->
+        <Style x:Key="PathBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="IsReadOnlyCaretVisible" Value="False" />
+        </Style>
+
+        <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+
+        <!-- Quiet annotation under a file row: something the dialog did for the user. -->
+        <Style x:Key="RowNote" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+
+        <!-- Consequence of a choice the user is allowed to make; not an error. -->
+        <Style x:Key="RowWarning" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource StatusChangedText}" />
+        </Style>
+
+        <!-- One of the three controls at the end of a file row. -->
+        <Style x:Key="FileRowButton" TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+
+        <Style x:Key="RowError" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource StatusRemovedText}" />
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <views:DialogTitleBar />
+
+        <!-- ============ Body ============ -->
+        <StackPanel Grid.Row="1" Margin="20,18">
+
+            <TextBlock Text="Which Kind of FOM Is It?" FontSize="18" FontWeight="SemiBold" />
+
+            <Border Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource ChoiceCard}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=EvolvedChoice}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SelectionBackground}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBackground}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <RadioButton x:Name="EvolvedChoice" GroupName="Standard" IsChecked="True" Checked="Standard_Checked">
+                        <TextBlock Style="{StaticResource ChoiceHeading}" Text="IEEE 1516" />
+                    </RadioButton>
+                    <TextBlock Style="{StaticResource ChoiceCaption}"
+                               Text="Versions 2000, 2010 (HLA Evolved) and 2025 (HLA 4). One .xml file, or several modules that make up one FOM." />
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource ChoiceCard}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=Hla13Choice}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SelectionBackground}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBackground}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <RadioButton x:Name="Hla13Choice" GroupName="Standard" Checked="Standard_Checked">
+                        <TextBlock Style="{StaticResource ChoiceHeading}" Text="HLA 1.3" />
+                    </RadioButton>
+                    <TextBlock Style="{StaticResource ChoiceCaption}"
+                               Text="A .fed file, plus the .omt or .omd file that goes with it, if you have one." />
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Files of an IEEE 1516 FOM ============ -->
+            <StackPanel x:Name="EvolvedFiles" Margin="0,18,0,0">
+
+                <DockPanel Margin="0,0,0,8" LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource FieldLabel}" Margin="0"
+                               Text="FOM Files" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" x:Name="AddFilesButton" Style="{StaticResource RowButton}"
+                            Content="Add Files" Click="BrowseEvolved_Click" />
+                    <Button DockPanel.Dock="Right" x:Name="ClearEvolvedButton" Style="{StaticResource RowButton}"
+                            Content="Remove All" Click="ClearEvolved_Click" />
+                </DockPanel>
+
+                <!--
+                    The list is the file control here, not a summary of one: files are added a browse at
+                    a time, from any folder, and nothing is read until Register is pressed.
+
+                    Order is part of the input, not presentation. An RTI is handed a module list and
+                    merges it in the order given, bases first; this list is that list, so it is
+                    reorderable rather than sorted for the user.
+                -->
+                <Border Padding="1" MinHeight="44"
+                        BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
+                        CornerRadius="{StaticResource ControlCornerRadius}">
+                    <!-- MaxHeight and no Height: a long list stops growing the dialog and scrolls instead. -->
+                    <Grid>
+                        <ListBox x:Name="ModuleList" MaxHeight="190" BorderThickness="0"
+                                 Background="Transparent"
+                                 PreviewKeyDown="ModuleList_PreviewKeyDown"
+                                 KeyboardNavigation.TabNavigation="Continue"
+                                 AutomationProperties.Name="Chosen FOM files, in the order they are joined">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Height" Value="36" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel LastChildFill="True">
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Position}"
+                                                   Width="22" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextSecondary}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource FileRowButton}"
+                                                Content="✕" Click="RemoveRow_Click"
+                                                ToolTip="Remove (Delete)"
+                                                AutomationProperties.Name="{Binding FileName, StringFormat=Remove {0}}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource FileRowButton}"
+                                                Content="↓" Click="MoveRowDown_Click" IsEnabled="{Binding CanMoveDown}"
+                                                ToolTip="Move down (Alt+Down)"
+                                                AutomationProperties.Name="{Binding FileName, StringFormat=Move {0} down}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource FileRowButton}"
+                                                Content="↑" Click="MoveRowUp_Click" IsEnabled="{Binding CanMoveUp}"
+                                                ToolTip="Move up (Alt+Up)"
+                                                AutomationProperties.Name="{Binding FileName, StringFormat=Move {0} up}" />
+                                        <!-- The folder tells apart two files with the same name. -->
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Folder}"
+                                                   MaxWidth="150" Margin="10,0" VerticalAlignment="Center"
+                                                   FontSize="{StaticResource FontSizeSmall}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   ToolTip="{Binding FullPath}" />
+                                        <TextBlock Text="{Binding FileName}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding FullPath}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock x:Name="EmptyListNote" Margin="12,0" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   Text="No files yet. Add one FOM file, or all the modules of one FOM." />
+                    </Grid>
+                </Border>
+
+                <TextBlock x:Name="EvolvedAddNote" Style="{StaticResource RowNote}" Visibility="Collapsed" />
+
+                <TextBlock x:Name="EvolvedNameWarning" Style="{StaticResource RowWarning}" Visibility="Collapsed" />
+
+                <!--
+                    Shown once more than one file is chosen. Several 1516 files chosen together are the
+                    modules of one FOM, and there is no second reading offered: a module read on its own
+                    is not a small FOM but a misleading one, whose missing parts would compare as
+                    deletions somebody authored.
+                -->
+                <TextBlock x:Name="CompileSection" Style="{StaticResource RowNote}" Visibility="Collapsed"
+                           Text="These files will be joined into one FOM in this order, so put the base module first. After you choose Register, you will be asked where to save the joined FOM." />
+            </StackPanel>
+
+            <!-- ============ Files of an HLA 1.3 FOM ============ -->
+            <StackPanel x:Name="Hla13Files" Margin="0,18,0,0" Visibility="Collapsed">
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="FED File" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource RowButton}" Content="Browse"
+                            Click="BrowseFed_Click" AutomationProperties.Name="Browse for the FED file" />
+                    <TextBox x:Name="FedPathBox" Style="{StaticResource PathBox}" Tag="No file chosen"
+                             AutomationProperties.Name="FED File" />
+                </DockPanel>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,6" Text="OMT File (optional)" />
+                <DockPanel>
+                    <!-- Browsing cannot express "none", so taking the file off needs a control of its own. -->
+                    <Button DockPanel.Dock="Right" x:Name="ClearOmtButton" Style="{StaticResource RowButton}"
+                            Content="Remove" Click="ClearOmt_Click" AutomationProperties.Name="Remove the OMT file" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource RowButton}" Content="Browse"
+                            Click="BrowseOmt_Click" AutomationProperties.Name="Browse for the OMT file" />
+                    <TextBox x:Name="OmtPathBox" Style="{StaticResource PathBox}" Tag="No file chosen"
+                             AutomationProperties.Name="OMT File (optional)" />
+                </DockPanel>
+
+                <TextBlock x:Name="OmtPairedNote" Style="{StaticResource RowNote}"
+                           Visibility="Collapsed" Text="Found next to the FED file." />
+
+                <TextBlock x:Name="OmtMissingWarning" Style="{StaticResource RowWarning}"
+                           Visibility="Collapsed"
+                           Text="Without an OMT file there are no data types, so comparisons cannot confirm that the layout matches." />
+
+                <TextBlock x:Name="Hla13Error" Style="{StaticResource RowError}" Visibility="Collapsed" />
+            </StackPanel>
+
+            <!-- ============ Name ============
+                 Optional for a single file, which has a name of its own to fall back on, and required
+                 for joined modules, which would otherwise be filed under whichever came last. -->
+            <StackPanel x:Name="NameSection" Margin="0,18,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock x:Name="NameLabel" Style="{StaticResource FieldLabel}" Text="Name (optional)" />
+                        <TextBox x:Name="NameBox" Height="30" Tag="Leave blank to use the FOM's own name"
+                                 AutomationProperties.LabeledBy="{Binding ElementName=NameLabel}"
+                                 TextChanged="Name_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="ShortNameLabel" Style="{StaticResource FieldLabel}" Text="Short Name (optional)" />
+                        <TextBox x:Name="ShortNameBox" Height="30" MaxLength="16" Tag="For example, RPR2"
+                                 AutomationProperties.LabeledBy="{Binding ElementName=ShortNameLabel}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource RowNote}" Text="Compare uses the short name to refer to this FOM." />
+            </StackPanel>
+
+            <!-- ============ Footer ============ -->
+            <DockPanel Margin="0,18,0,0" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Cancel" MinWidth="82" IsCancel="True" />
+                    <Button x:Name="RegisterButton" Content="Register" Style="{StaticResource AccentButton}"
+                            Height="30" Padding="16,0" MinWidth="82" Margin="8,0,0,0"
+                            IsDefault="True" Click="Register_Click" />
+                </StackPanel>
+                <!-- Says out loud why Register is greyed out, so the disabled state is never silent. -->
+                <TextBlock x:Name="BlockedHint" VerticalAlignment="Center" Margin="0,0,12,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondary}" />
+            </DockPanel>
+
+        </StackPanel>
+    </Grid>
+</Window>

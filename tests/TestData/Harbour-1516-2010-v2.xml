@@ -1,0 +1,715 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Made-up test data: the object model of an invented harbour, Kestrel Bay.
+  Version 2, IEEE 1516-2010: Harbour-1516-2010.xml with the twelve deliberate changes listed in
+  README.md. Nothing here describes a real federation, product or organisation.
+-->
+<objectModel xmlns="http://standards.ieee.org/IEEE1516-2010">
+  <modelIdentification>
+    <name>KestrelBayHarbour</name>
+    <type>FOM</type>
+    <version>2.0</version>
+    <modificationDate>2026-01-15</modificationDate>
+    <securityClassification>Unclassified</securityClassification>
+    <purpose>Invented harbour federation used only by the HLAFomReader tests.</purpose>
+    <applicationDomain>Test data</applicationDomain>
+    <description>Vessels, crew, cargo, berths and cranes of the invented port of Kestrel Bay.</description>
+  </modelIdentification>
+  <objects>
+    <objectClass>
+      <name>HLAobjectRoot</name>
+      <attribute>
+        <name>HLAprivilegeToDeleteObject</name>
+        <dataType>NA</dataType>
+        <updateType>Static</updateType>
+        <updateCondition>NA</updateCondition>
+        <ownership>DivestAcquire</ownership>
+        <sharing>PublishSubscribe</sharing>
+        <transportation>HLAreliable</transportation>
+        <order>TimeStamp</order>
+        <semantics>Whoever holds this may delete the object instance.</semantics>
+      </attribute>
+      <objectClass>
+        <name>Vessel</name>
+        <sharing>PublishSubscribe</sharing>
+        <semantics>A ship calling at Kestrel Bay.</semantics>
+        <attribute>
+          <name>CallSign</name>
+          <dataType>HLAASCIIstring</dataType>
+          <updateType>Static</updateType>
+          <updateCondition>NA</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>TimeStamp</order>
+          <semantics>Radio call sign painted on the bridge.</semantics>
+        </attribute>
+        <attribute>
+          <name>PassengerCount</name>
+          <dataType>HLAinteger32BE</dataType>
+          <updateType>Conditional</updateType>
+          <updateCondition>On change</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>People aboard who are not crew.</semantics>
+        </attribute>
+        <attribute>
+          <name>Draught</name>
+          <dataType>DraughtMetres</dataType>
+          <updateType>Conditional</updateType>
+          <updateCondition>On a change of more than 0.1 m</updateCondition>
+          <ownership>DivestAcquire</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAbestEffort</transportation>
+          <order>Receive</order>
+          <semantics>Depth of the keel below the waterline.</semantics>
+        </attribute>
+        <attribute>
+          <name>Position</name>
+          <dataType>BerthPosition</dataType>
+          <updateType>Periodic</updateType>
+          <updateCondition>Every 10 s</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <dimensions>
+            <dimension>QuayZone</dimension>
+          </dimensions>
+          <transportation>HLAbestEffort</transportation>
+          <order>Receive</order>
+          <semantics>Where the vessel lies or is heading.</semantics>
+        </attribute>
+        <attribute>
+          <name>MainCargo</name>
+          <dataType>CargoKindEnum</dataType>
+          <updateType>Static</updateType>
+          <updateCondition>NA</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>The kind of cargo the vessel mostly carries.</semantics>
+        </attribute>
+        <attribute>
+          <name>VisitCount</name>
+          <dataType>HLAinteger32BE</dataType>
+          <updateType>Conditional</updateType>
+          <updateCondition>On change</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Calls the vessel has made at Kestrel Bay this year.</semantics>
+        </attribute>
+      </objectClass>
+      <objectClass>
+        <name>Crew</name>
+        <sharing>PublishSubscribe</sharing>
+        <semantics>A member of the harbour work force.</semantics>
+        <attribute>
+          <name>CrewID</name>
+          <dataType>HLAinteger32BE</dataType>
+          <updateType>Static</updateType>
+          <updateCondition>NA</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Badge number issued by the port office.</semantics>
+        </attribute>
+        <attribute>
+          <name>ShiftHours</name>
+          <dataType>HLAinteger32BE</dataType>
+          <updateType>Conditional</updateType>
+          <updateCondition>On change</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Hours worked in the current shift.</semantics>
+        </attribute>
+        <objectClass>
+          <name>Rigger</name>
+          <sharing>PublishSubscribe</sharing>
+          <semantics>Rigs lifting gear for the cranes.</semantics>
+          <attribute>
+            <name>RigCertificate</name>
+            <dataType>HLAASCIIstring</dataType>
+            <updateType>Static</updateType>
+            <updateCondition>NA</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>Receive</order>
+            <semantics>Reference of the rigging certificate held.</semantics>
+          </attribute>
+        </objectClass>
+        <objectClass>
+          <name>Linesman</name>
+          <sharing>PublishSubscribe</sharing>
+          <semantics>Handles mooring lines on the quay.</semantics>
+          <attribute>
+            <name>AssignedBerth</name>
+            <dataType>HLAinteger32BE</dataType>
+            <updateType>Conditional</updateType>
+            <updateCondition>On change</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>Receive</order>
+            <semantics>Berth the linesman is working at.</semantics>
+          </attribute>
+          <attribute>
+            <name>LinesHandled</name>
+            <dataType>HLAinteger32BE</dataType>
+            <updateType>Conditional</updateType>
+            <updateCondition>On change</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAbestEffort</transportation>
+            <order>Receive</order>
+            <semantics>Mooring lines made fast or cast off this shift.</semantics>
+          </attribute>
+        </objectClass>
+        <objectClass>
+          <name>Stevedore</name>
+          <sharing>PublishSubscribe</sharing>
+          <semantics>Loads and unloads cargo.</semantics>
+          <attribute>
+            <name>ContainersMoved</name>
+            <dataType>HLAinteger32BE</dataType>
+            <updateType>Conditional</updateType>
+            <updateCondition>On change</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>TimeStamp</order>
+            <semantics>Containers moved this shift.</semantics>
+          </attribute>
+        </objectClass>
+        <objectClass>
+          <name>Foreman</name>
+          <sharing>PublishSubscribe</sharing>
+          <semantics>Leads the gangs working a shift.</semantics>
+          <attribute>
+            <name>GangsSupervised</name>
+            <dataType>HLAinteger16BE</dataType>
+            <updateType>Conditional</updateType>
+            <updateCondition>On change</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>Receive</order>
+            <semantics>Gangs reporting to the foreman this shift.</semantics>
+          </attribute>
+          <attribute>
+            <name>RadioChannel</name>
+            <dataType>HLAinteger16BE</dataType>
+            <updateType>Conditional</updateType>
+            <updateCondition>On change</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>Receive</order>
+            <semantics>Working channel the foreman listens on.</semantics>
+          </attribute>
+        </objectClass>
+      </objectClass>
+      <objectClass>
+        <name>Consignment</name>
+        <sharing>PublishSubscribe</sharing>
+        <semantics>A lot of cargo passing through the port.</semantics>
+        <attribute>
+          <name>Manifest</name>
+          <dataType>ManifestVariant</dataType>
+          <updateType>Conditional</updateType>
+          <updateCondition>On change</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>TimeStamp</order>
+          <semantics>What the consignment holds, by kind.</semantics>
+        </attribute>
+        <attribute>
+          <name>ContainerCount</name>
+          <dataType>HLAinteger32BE</dataType>
+          <updateType>Conditional</updateType>
+          <updateCondition>On change</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Containers in the consignment.</semantics>
+        </attribute>
+        <attribute>
+          <name>Remarks</name>
+          <dataType>NA</dataType>
+          <updateType>Static</updateType>
+          <updateCondition>NA</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Free notes kept outside the simulation.</semantics>
+        </attribute>
+      </objectClass>
+      <objectClass>
+        <name>Berth</name>
+        <sharing>PublishSubscribe</sharing>
+        <semantics>A place along the quay where a vessel can moor.</semantics>
+        <attribute>
+          <name>BerthNumber</name>
+          <dataType>HLAinteger32BE</dataType>
+          <updateType>Static</updateType>
+          <updateCondition>NA</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Number painted on the quay edge.</semantics>
+        </attribute>
+        <attribute>
+          <name>BollardLoads</name>
+          <dataType>BollardLoadArray</dataType>
+          <updateType>Periodic</updateType>
+          <updateCondition>Every 5 s</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAbestEffort</transportation>
+          <order>Receive</order>
+          <semantics>Pull measured on each bollard of the berth.</semantics>
+        </attribute>
+      </objectClass>
+      <objectClass>
+        <name>Crane</name>
+        <sharing>PublishSubscribe</sharing>
+        <semantics>A lifting machine on the quay.</semantics>
+        <attribute>
+          <name>LiftCapacity</name>
+          <dataType>LoadTonnes</dataType>
+          <updateType>Static</updateType>
+          <updateCondition>NA</updateCondition>
+          <ownership>NoTransfer</ownership>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Heaviest load the crane may lift.</semantics>
+        </attribute>
+        <objectClass>
+          <name>GantryCrane</name>
+          <sharing>PublishSubscribe</sharing>
+          <semantics>A crane running on rails along the quay.</semantics>
+          <attribute>
+            <name>Outreach</name>
+            <dataType>HLAfloat64BE</dataType>
+            <updateType>Static</updateType>
+            <updateCondition>NA</updateCondition>
+            <ownership>NoTransfer</ownership>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>Receive</order>
+            <semantics>Distance the boom reaches past the quay edge, in metres.</semantics>
+          </attribute>
+        </objectClass>
+        <objectClass>
+          <name>MobileCrane</name>
+          <sharing>PublishSubscribe</sharing>
+          <semantics>A crane on wheels; it adds no attributes of its own.</semantics>
+        </objectClass>
+      </objectClass>
+    </objectClass>
+  </objects>
+  <interactions>
+    <interactionClass>
+      <name>HLAinteractionRoot</name>
+      <transportation>HLAreliable</transportation>
+      <order>Receive</order>
+      <interactionClass>
+        <name>PortMessage</name>
+        <sharing>PublishSubscribe</sharing>
+        <transportation>HLAreliable</transportation>
+        <order>Receive</order>
+        <semantics>A message sent over the port radio net.</semantics>
+        <parameter>
+          <name>SentBy</name>
+          <dataType>HLAASCIIstring</dataType>
+          <semantics>Call sign of the sender.</semantics>
+        </parameter>
+        <interactionClass>
+          <name>BerthRequest</name>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>TimeStamp</order>
+          <semantics>A vessel asks the port office for a berth.</semantics>
+          <parameter>
+            <name>VesselCallSign</name>
+            <dataType>HLAASCIIstring</dataType>
+            <semantics>The vessel that wants the berth.</semantics>
+          </parameter>
+          <parameter>
+            <name>RequestedBerth</name>
+            <dataType>HLAinteger32BE</dataType>
+            <semantics>The berth asked for.</semantics>
+          </parameter>
+          <parameter>
+            <name>ArrivalDelay</name>
+            <dataType>HLAfloat64BE</dataType>
+            <semantics>Hours until the vessel reaches the harbour mouth.</semantics>
+          </parameter>
+        </interactionClass>
+        <interactionClass>
+          <name>IncidentReport</name>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>Something went wrong in the harbour.</semantics>
+          <parameter>
+            <name>Location</name>
+            <dataType>BerthPosition</dataType>
+            <semantics>Where it happened.</semantics>
+          </parameter>
+          <interactionClass>
+            <name>SpillReport</name>
+            <sharing>PublishSubscribe</sharing>
+            <transportation>HLAreliable</transportation>
+            <order>Receive</order>
+            <semantics>Something leaked into the water.</semantics>
+            <parameter>
+              <name>Pollutant</name>
+              <dataType>HLAASCIIstring</dataType>
+              <semantics>What leaked.</semantics>
+            </parameter>
+            <parameter>
+              <name>VolumeLitres</name>
+              <dataType>HLAfloat64BE</dataType>
+              <semantics>Estimated amount that leaked.</semantics>
+            </parameter>
+          </interactionClass>
+        </interactionClass>
+        <interactionClass>
+          <name>TugAssignment</name>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAreliable</transportation>
+          <order>Receive</order>
+          <semantics>The port office assigns a tug to a vessel.</semantics>
+          <parameter>
+            <name>TugName</name>
+            <dataType>HLAASCIIstring</dataType>
+            <semantics>The tug sent.</semantics>
+          </parameter>
+          <parameter>
+            <name>AssistedVessel</name>
+            <dataType>HLAASCIIstring</dataType>
+            <semantics>Call sign of the vessel the tug assists.</semantics>
+          </parameter>
+        </interactionClass>
+      </interactionClass>
+      <interactionClass>
+        <name>CargoEvent</name>
+        <sharing>PublishSubscribe</sharing>
+        <dimensions>
+          <dimension>QuayZone</dimension>
+        </dimensions>
+        <transportation>HLAbestEffort</transportation>
+        <order>Receive</order>
+        <semantics>Progress of cargo handling.</semantics>
+        <parameter>
+          <name>ConsignmentNumber</name>
+          <dataType>HLAinteger32BE</dataType>
+          <semantics>The consignment being handled.</semantics>
+        </parameter>
+        <interactionClass>
+          <name>LoadingStarted</name>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAbestEffort</transportation>
+          <order>Receive</order>
+          <semantics>Loading of a consignment began.</semantics>
+          <parameter>
+            <name>CraneNumber</name>
+            <dataType>HLAinteger32BE</dataType>
+            <semantics>The crane doing the loading.</semantics>
+          </parameter>
+        </interactionClass>
+        <interactionClass>
+          <name>DischargeCompleted</name>
+          <sharing>PublishSubscribe</sharing>
+          <transportation>HLAbestEffort</transportation>
+          <order>Receive</order>
+          <semantics>A consignment is fully ashore.</semantics>
+          <parameter>
+            <name>ContainerTotal</name>
+            <dataType>HLAinteger32BE</dataType>
+            <semantics>Containers landed in total.</semantics>
+          </parameter>
+        </interactionClass>
+      </interactionClass>
+    </interactionClass>
+  </interactions>
+  <dimensions>
+    <dimension>
+      <name>QuayZone</name>
+      <dataType>HLAinteger32BE</dataType>
+      <upperBound>16</upperBound>
+      <normalization>linear(QuayZone, 0, 15)</normalization>
+      <value>Excluded</value>
+      <semantics>Stretch of quay, numbered from the harbour mouth.</semantics>
+    </dimension>
+  </dimensions>
+  <time>
+    <timeStamp>
+      <dataType>HLAfloat64BE</dataType>
+      <semantics>Hours since the start of the exercise.</semantics>
+    </timeStamp>
+    <lookahead>
+      <dataType>HLAfloat64BE</dataType>
+      <semantics>Hours.</semantics>
+    </lookahead>
+  </time>
+  <transportations>
+    <transportation>
+      <name>HLAreliable</name>
+      <reliable>Yes</reliable>
+      <semantics>Delivered once, in order of sending.</semantics>
+    </transportation>
+    <transportation>
+      <name>HLAbestEffort</name>
+      <reliable>No</reliable>
+      <semantics>May be lost; newer values replace older ones.</semantics>
+    </transportation>
+  </transportations>
+  <updateRates>
+    <updateRate>
+      <name>EveryTenSeconds</name>
+      <rate>0.1</rate>
+      <semantics>Position reports of moving vessels.</semantics>
+    </updateRate>
+  </updateRates>
+  <switches>
+    <autoProvide isEnabled="false"/>
+    <conveyRegionDesignatorSets isEnabled="false"/>
+    <conveyProducingFederate isEnabled="true"/>
+    <attributeScopeAdvisory isEnabled="false"/>
+    <attributeRelevanceAdvisory isEnabled="false"/>
+    <objectClassRelevanceAdvisory isEnabled="false"/>
+    <interactionRelevanceAdvisory isEnabled="false"/>
+    <serviceReporting isEnabled="false"/>
+    <exceptionReporting isEnabled="false"/>
+    <delaySubscriptionEvaluation isEnabled="false"/>
+    <automaticResignAction resignAction="CancelThenDeleteThenDivest"/>
+  </switches>
+  <dataTypes>
+    <basicDataRepresentations>
+      <basicData>
+        <name>HLAoctet</name>
+        <size>8</size>
+        <interpretation>Uninterpreted 8-bit byte</interpretation>
+        <endian>Big</endian>
+        <encoding>One byte, sent as is.</encoding>
+      </basicData>
+      <basicData>
+        <name>HLAinteger16BE</name>
+        <size>16</size>
+        <interpretation>Signed 16-bit integer</interpretation>
+        <endian>Big</endian>
+        <encoding>Two's complement, most significant byte first.</encoding>
+      </basicData>
+      <basicData>
+        <name>HLAinteger32BE</name>
+        <size>32</size>
+        <interpretation>Signed 32-bit integer</interpretation>
+        <endian>Big</endian>
+        <encoding>Two's complement, most significant byte first.</encoding>
+      </basicData>
+      <basicData>
+        <name>HLAfloat64BE</name>
+        <size>64</size>
+        <interpretation>64-bit floating point number</interpretation>
+        <endian>Big</endian>
+        <encoding>Binary double precision, most significant byte first.</encoding>
+      </basicData>
+    </basicDataRepresentations>
+    <simpleDataTypes>
+      <simpleData>
+        <name>HLAASCIIchar</name>
+        <representation>HLAoctet</representation>
+        <units>NA</units>
+        <resolution>NA</resolution>
+        <accuracy>NA</accuracy>
+        <semantics>One ASCII character.</semantics>
+      </simpleData>
+      <simpleData>
+        <name>DraughtMetres</name>
+        <representation>HLAfloat64BE</representation>
+        <units>m</units>
+        <resolution>0.01</resolution>
+        <accuracy>0.05</accuracy>
+        <semantics>A depth below the waterline.</semantics>
+      </simpleData>
+      <simpleData>
+        <name>CargoTemperature</name>
+        <representation>HLAfloat64BE</representation>
+        <units>degC</units>
+        <resolution>0.1</resolution>
+        <accuracy>0.5</accuracy>
+        <semantics>Temperature inside a cargo hold or container.</semantics>
+      </simpleData>
+      <simpleData>
+        <name>LoadTonnes</name>
+        <representation>HLAfloat64BE</representation>
+        <units>t</units>
+        <resolution>0.1</resolution>
+        <accuracy>1</accuracy>
+        <semantics>A mass or pull, in metric tonnes.</semantics>
+      </simpleData>
+    </simpleDataTypes>
+    <enumeratedDataTypes>
+      <enumeratedData>
+        <name>HLAboolean</name>
+        <representation>HLAinteger32BE</representation>
+        <semantics>True or false.</semantics>
+        <enumerator>
+          <name>HLAfalse</name>
+          <value>0</value>
+        </enumerator>
+        <enumerator>
+          <name>HLAtrue</name>
+          <value>1</value>
+        </enumerator>
+      </enumeratedData>
+      <enumeratedData>
+        <name>CargoKindEnum</name>
+        <representation>HLAinteger32BE</representation>
+        <semantics>The kinds of cargo the port handles.</semantics>
+        <enumerator>
+          <name>Container</name>
+          <value>1</value>
+        </enumerator>
+        <enumerator>
+          <name>DryBulk</name>
+          <value>2</value>
+        </enumerator>
+        <enumerator>
+          <name>LiquidBulk</name>
+          <value>3</value>
+        </enumerator>
+        <enumerator>
+          <name>RollOnRollOff</name>
+          <value>4</value>
+        </enumerator>
+        <enumerator>
+          <name>Livestock</name>
+          <value>5</value>
+        </enumerator>
+      </enumeratedData>
+      <enumeratedData>
+        <name>ManifestKindEnum</name>
+        <representation>HLAinteger32BE</representation>
+        <semantics>Selects the detail a manifest carries.</semantics>
+        <enumerator>
+          <name>Packaged</name>
+          <value>1</value>
+        </enumerator>
+        <enumerator>
+          <name>Refrigerated</name>
+          <value>2</value>
+        </enumerator>
+      </enumeratedData>
+    </enumeratedDataTypes>
+    <arrayDataTypes>
+      <arrayData>
+        <name>HLAASCIIstring</name>
+        <dataType>HLAASCIIchar</dataType>
+        <cardinality>Dynamic</cardinality>
+        <encoding>HLAvariableArray</encoding>
+        <semantics>A run of ASCII characters.</semantics>
+      </arrayData>
+      <arrayData>
+        <name>BollardLoadArray</name>
+        <dataType>LoadTonnes</dataType>
+        <cardinality>12</cardinality>
+        <encoding>HLAfixedArray</encoding>
+        <semantics>One load per bollard along a berth.</semantics>
+      </arrayData>
+    </arrayDataTypes>
+    <fixedRecordDataTypes>
+      <fixedRecordData>
+        <name>BerthPosition</name>
+        <encoding>HLAfixedRecord</encoding>
+        <semantics>A point in the harbour.</semantics>
+        <field>
+          <name>Latitude</name>
+          <dataType>HLAfloat64BE</dataType>
+          <semantics>Degrees north.</semantics>
+        </field>
+        <field>
+          <name>Longitude</name>
+          <dataType>HLAfloat64BE</dataType>
+          <semantics>Degrees east.</semantics>
+        </field>
+        <field>
+          <name>ZoneIndex</name>
+          <dataType>HLAinteger32BE</dataType>
+          <semantics>The quay zone the point falls in.</semantics>
+        </field>
+      </fixedRecordData>
+      <fixedRecordData>
+        <name>PackageDetailRecord</name>
+        <encoding>HLAfixedRecord</encoding>
+        <semantics>Detail of packaged cargo.</semantics>
+        <field>
+          <name>PackageCount</name>
+          <dataType>HLAinteger32BE</dataType>
+          <semantics>Packages in the consignment.</semantics>
+        </field>
+        <field>
+          <name>Hazardous</name>
+          <dataType>HLAboolean</dataType>
+          <semantics>Whether any package is marked hazardous.</semantics>
+        </field>
+      </fixedRecordData>
+      <fixedRecordData>
+        <name>ReeferDetailRecord</name>
+        <encoding>HLAfixedRecord</encoding>
+        <semantics>Detail of refrigerated cargo.</semantics>
+        <field>
+          <name>PowerConnected</name>
+          <dataType>HLAboolean</dataType>
+          <semantics>Whether the container is plugged in to shore power.</semantics>
+        </field>
+        <field>
+          <name>SetPoint</name>
+          <dataType>CargoTemperature</dataType>
+          <semantics>Temperature the container is set to hold.</semantics>
+        </field>
+      </fixedRecordData>
+    </fixedRecordDataTypes>
+    <variantRecordDataTypes>
+      <variantRecordData>
+        <name>ManifestVariant</name>
+        <discriminant>Kind</discriminant>
+        <dataType>ManifestKindEnum</dataType>
+        <alternative>
+          <enumerator>Packaged</enumerator>
+          <name>PackageDetail</name>
+          <dataType>PackageDetailRecord</dataType>
+          <semantics>Used for packaged cargo.</semantics>
+        </alternative>
+        <alternative>
+          <enumerator>Refrigerated</enumerator>
+          <name>ReeferDetail</name>
+          <dataType>ReeferDetailRecord</dataType>
+          <semantics>Used for refrigerated cargo.</semantics>
+        </alternative>
+        <encoding>HLAvariantRecord</encoding>
+        <semantics>A manifest whose detail depends on the kind of cargo.</semantics>
+      </variantRecordData>
+    </variantRecordDataTypes>
+  </dataTypes>
+  <notes>
+    <note>
+      <label>KB1</label>
+      <semantics>Kestrel Bay is an invented harbour; every value in this file is made up.</semantics>
+    </note>
+  </notes>
+</objectModel>

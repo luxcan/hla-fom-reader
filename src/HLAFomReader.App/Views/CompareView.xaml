@@ -1,0 +1,584 @@
+<UserControl x:Class="HLAFomReader.App.Views.CompareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:HLAFomReader.App.ViewModels"
+             xmlns:conv="clr-namespace:HLAFomReader.App.Converters"
+             d:DataContext="{d:DesignInstance Type=vm:CompareViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="{DynamicResource SurfaceBackground}"
+             Foreground="{DynamicResource TextPrimary}"
+             FontFamily="{StaticResource AppFontFamily}"
+             FontSize="{StaticResource FontSizeBody}">
+
+    <UserControl.Resources>
+
+        <!-- Text in the colour of its result. The data context has a Tone. -->
+        <Style x:Key="ToneText" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static vm:CompareTone.Muted}">
+                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static vm:CompareTone.Warning}">
+                    <Setter Property="Foreground" Value="{DynamicResource StatusChangedText}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static vm:CompareTone.OnlyLeft}">
+                    <Setter Property="Foreground" Value="{DynamicResource StatusRemovedText}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="{x:Static vm:CompareTone.OnlyRight}">
+                    <Setter Property="Foreground" Value="{DynamicResource StatusAddedText}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- A type in the list. Both sides are marked when the layout is not the same. -->
+        <Style x:Key="TypeCell" TargetType="Border">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="Margin" Value="-6,0,8,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLayoutDifferent}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource NoticeWarningBackground}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TypeText" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLayoutDifferent}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FieldRow" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+            <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource NoticeWarningBackground}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="FieldContent">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" TextWrapping="Wrap" TextAlignment="Right"
+                           MaxWidth="150" Margin="12,0,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+                            <Setter Property="Foreground" Value="{DynamicResource StatusAddedText}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Link}" Value="{x:Null}">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{Binding Name}" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
+        </DataTemplate>
+
+        <!-- Other details that differ, in the panel. -->
+        <DataTemplate x:Key="OtherDetailTemplate">
+            <Border Background="{DynamicResource ControlBackground}" Padding="8,6" Margin="0,0,0,4"
+                    CornerRadius="{StaticResource ControlCornerRadius}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource BodyText}" Text="{Binding Name}" />
+                    <TextBlock Style="{StaticResource QuietText}" TextWrapping="Wrap">
+                        <Run Text="{Binding DataContext.Comparison.LeftName, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Left, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource QuietText}" TextWrapping="Wrap">
+                        <Run Text="{Binding DataContext.Comparison.RightName, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Right, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="OtherDetailsTemplate">
+            <StackPanel Margin="0,16,0,0">
+                <TextBlock Style="{StaticResource BodyText}" FontWeight="SemiBold" Text="Other Details That Differ" Margin="0,0,0,6" />
+                <ItemsControl ItemsSource="{Binding OtherDetails}" Focusable="False"
+                              ItemTemplate="{StaticResource OtherDetailTemplate}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ============ The panel that explains the selected row ============ -->
+        <DataTemplate DataType="{x:Type vm:CompareDetail}">
+            <StackPanel Margin="18,16">
+
+                <Button Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Margin="-6,0,0,8" Padding="6,2"
+                        Foreground="{DynamicResource StatusAddedText}"
+                        Command="{Binding DataContext.Comparison.BackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        Visibility="{Binding BackTo, Converter={x:Static conv:NullToVisibilityConverter.Instance}}">
+                    <!-- Text of its own: a button would read the underscore in a name as a shortcut key. -->
+                    <TextBlock Text="{Binding BackTo, StringFormat=‹ Back to {0}}" TextTrimming="CharacterEllipsis" />
+                </Button>
+
+                <TextBlock Style="{StaticResource ToneText}" FontSize="{StaticResource FontSizeSmall}" Text="{Binding Status}" />
+                <TextBlock Style="{StaticResource BodyText}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Margin="0,2,0,0" Text="{Binding Name}" />
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource OtherDetailsTemplate}"
+                                  Visibility="{Binding ShowsOtherDetailsFirst, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+                <TextBlock Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,10,0,0" Text="{Binding Explanation}" />
+
+                <Border BorderBrush="{DynamicResource Divider}" BorderThickness="1" Background="{DynamicResource SurfaceBackground}"
+                        CornerRadius="{StaticResource ControlCornerRadius}" Padding="10" Margin="0,14,0,0"
+                        Visibility="{Binding Confirmation, Converter={x:Static conv:NullToVisibilityConverter.Instance}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource BodyText}" FontWeight="SemiBold" Text="{Binding Confirmation.Title}" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource QuietText}" Text="{Binding Confirmation.Covers}" TextWrapping="Wrap" Margin="0,6,0,8" />
+                        <WrapPanel Visibility="{Binding Confirmation.IsAnswered, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=invert}">
+                            <Button Content="Mark as Same" Height="30" Padding="10,0" Margin="0,0,6,0"
+                                    Command="{Binding DataContext.Comparison.MarkSameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <Button Content="Mark as Different" Height="30" Padding="10,0"
+                                    Command="{Binding DataContext.Comparison.MarkDifferentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </WrapPanel>
+                        <Button Content="Undo" Height="30" Padding="14,0" HorizontalAlignment="Left"
+                                Command="{Binding DataContext.Comparison.UndoAnswerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Visibility="{Binding Confirmation.IsAnswered, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+                    </StackPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Sides}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:CompareDetailSide}">
+                            <StackPanel Margin="0,16,0,0">
+                                <TextBlock Style="{StaticResource BodyText}" FontWeight="SemiBold" Text="{Binding Heading}" TextWrapping="Wrap" />
+
+                                <Button Style="{StaticResource FieldButton}" Margin="0,6,0,0" BorderThickness="1"
+                                        Command="{Binding DataContext.Comparison.OpenTypeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding TypeLink}" ToolTip="Open this type"
+                                        AutomationProperties.Name="{Binding TypeName, StringFormat=Open type {0}}"
+                                        Visibility="{Binding TypeLink, Converter={x:Static conv:NullToVisibilityConverter.Instance}}">
+                                    <TextBlock Text="{Binding TypeName}" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource StatusAddedText}" />
+                                </Button>
+                                <TextBlock Text="{Binding TypeName}" TextWrapping="Wrap" Margin="0,6,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TypeLink}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding TypeName}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <TextBlock Style="{StaticResource QuietText}" Text="{Binding About}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Visibility="{Binding About, Converter={x:Static conv:StringEmptyToVisibilityConverter.Instance}}" />
+
+                                <ItemsControl ItemsSource="{Binding Fields}" Focusable="False" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:CompareField}">
+                                            <Grid>
+                                                <Border Style="{StaticResource FieldRow}" x:Name="Plain">
+                                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource FieldContent}" />
+                                                </Border>
+                                                <Button x:Name="Opens" Visibility="Collapsed"
+                                                        Command="{Binding DataContext.Comparison.OpenTypeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding Link}"
+                                                        ToolTip="Open this type"
+                                                        AutomationProperties.Name="{Binding Name}"
+                                                        AutomationProperties.ItemStatus="{Binding Description}"
+                                                        Content="{Binding}" ContentTemplate="{StaticResource FieldContent}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource FieldButton}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource NoticeWarningBackground}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Link, Converter={x:Static conv:NullToVisibilityConverter.Instance}}" Value="Visible">
+                                                    <Setter TargetName="Opens" Property="Visibility" Value="Visible" />
+                                                    <Setter TargetName="Plain" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource QuietText}" Text="{Binding More}"
+                                           Visibility="{Binding More, Converter={x:Static conv:StringEmptyToVisibilityConverter.Instance}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource OtherDetailsTemplate}"
+                                  Visibility="{Binding ShowsOtherDetailsLast, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ============ One class beside its counterpart ============ -->
+        <DataTemplate DataType="{x:Type vm:ComparedClassViewModel}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="20,8,14,6" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
+                        <ItemsControl ItemsSource="{Binding Filters}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CompareFilterOption}">
+                                    <RadioButton Style="{StaticResource ChoiceChip}" Margin="0,0,6,6"
+                                                 IsChecked="{Binding IsActive}"
+                                                 AutomationProperties.Name="{Binding Label}"
+                                                 AutomationProperties.ItemStatus="{Binding Count}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Label}" />
+                                            <TextBlock Style="{StaticResource ToneText}" FontSize="{StaticResource FontSizeSmall}"
+                                                       FontWeight="SemiBold" Text="{Binding Count}" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64*" MinWidth="280" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="36*" MinWidth="240" MaxWidth="480" />
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel Margin="20,14,0,0">
+
+                        <!-- What the two classes themselves state differently. -->
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,20,18"
+                                    Visibility="{Binding HasClassDetails, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                            <TextBlock Style="{StaticResource BodyText}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"
+                                       Text="{Binding ClassDetailsTitle}" />
+                            <Grid Margin="8,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34*" /><ColumnDefinition Width="33*" /><ColumnDefinition Width="33*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource ColumnHeading}" Text="Detail" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ColumnHeading}" Text="{Binding LeftName}" />
+                                <TextBlock Grid.Column="2" Style="{StaticResource ColumnHeading}" Text="{Binding RightName}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding ClassDetails}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:DetailLine}">
+                                        <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="8,8,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34*" /><ColumnDefinition Width="33*" /><ColumnDefinition Width="33*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource CellText}" Text="{Binding Name}" />
+                                                <TextBlock Grid.Column="1" Style="{StaticResource CellText}" TextWrapping="Wrap" Text="{Binding Left}" />
+                                                <TextBlock Grid.Column="2" Style="{StaticResource CellText}" TextWrapping="Wrap" Text="{Binding Right}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource QuietText}" TextWrapping="Wrap" Margin="0,4,20,0"
+                                   Text="{Binding EmptyText}"
+                                   Visibility="{Binding EmptyText, Converter={x:Static conv:StringEmptyToVisibilityConverter.Instance}}" />
+
+                        <Grid DockPanel.Dock="Top" Margin="8,0,20,4"
+                              Visibility="{Binding HasMembers, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36*" /><ColumnDefinition Width="32*" /><ColumnDefinition Width="32*" /><ColumnDefinition Width="132" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource ColumnHeading}" Text="{Binding MemberHeading}" />
+                            <TextBlock Grid.Column="1" Style="{StaticResource ColumnHeading}" Text="Type in A" ToolTip="{Binding LeftFullName}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource ColumnHeading}" Text="Type in B" ToolTip="{Binding RightFullName}" />
+                            <TextBlock Grid.Column="3" Style="{StaticResource ColumnHeading}" Text="Difference"
+                                       Visibility="{Binding IsCompared, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+                        </Grid>
+
+                        <ListBox x:Name="MemberList" Style="{StaticResource PlainList}" Padding="0,0,20,24"
+                                 ItemsSource="{Binding Members}" SelectedItem="{Binding Selected}"
+                                 SelectionChanged="List_SelectionChanged"
+                                 AutomationProperties.Name="{Binding MemberHeading, StringFormat={}{0}s}"
+                                 Visibility="{Binding HasMembers, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                    <Setter Property="MinHeight" Value="28" />
+                                    <Setter Property="Padding" Value="8,0,0,0" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+                                    <Setter Property="BorderThickness" Value="0,1,0,0" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ComparedMember}">
+                                    <Grid MinHeight="26">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="36*" /><ColumnDefinition Width="32*" /><ColumnDefinition Width="32*" /><ColumnDefinition Width="132" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource CellText}" Text="{Binding Name}" ToolTip="{Binding Name}" />
+                                        <Border Grid.Column="1" Style="{StaticResource TypeCell}">
+                                            <TextBlock Style="{StaticResource TypeText}" Text="{Binding Left}" ToolTip="{Binding Left}" />
+                                        </Border>
+                                        <Border Grid.Column="2" Style="{StaticResource TypeCell}">
+                                            <TextBlock Style="{StaticResource TypeText}" Text="{Binding Right}" ToolTip="{Binding Right}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="3" Style="{StaticResource ToneText}" Text="{Binding Result}" ToolTip="{Binding FullResult}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <GridSplitter Grid.Column="1" Width="1" HorizontalAlignment="Stretch"
+                                  Background="{DynamicResource Divider}" ResizeBehavior="PreviousAndNext" />
+
+                    <ScrollViewer Grid.Column="2" ButtonBase.Click="DetailPanel_Click" VerticalScrollBarVisibility="Auto" Background="{DynamicResource SurfaceAltBackground}"
+                                  Visibility="{Binding HasDetail, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                        <ContentControl Content="{Binding Detail, NotifyOnTargetUpdated=True}" TargetUpdated="Detail_TargetUpdated"
+                                        Focusable="False" AutomationProperties.Name="Details" />
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+        </DataTemplate>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ============ The two FOMs ============ -->
+        <Border Background="{DynamicResource SurfaceAltBackground}"
+                BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
+            <Grid Margin="20,0">
+                <TextBlock Style="{StaticResource PageTitle}" Text="Compare"
+                           Visibility="{Binding HasEnoughSources, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=invert}" />
+
+                <DockPanel LastChildFill="False"
+                           Visibility="{Binding HasEnoughSources, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                    <Button DockPanel.Dock="Right" Content="Export" Height="32" Padding="14,0" Margin="10,0,0,0"
+                            Command="{Binding ExportCommand}" ToolTip="Export the rows shown below to Excel" />
+
+                    <TextBlock Style="{StaticResource QuietText}" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Run Text="Compare" /> <Run Text="A:" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                    </TextBlock>
+                    <ComboBox x:Name="LeftPicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding Left}" DisplayMemberPath="DisplayName"
+                              Height="32" MinWidth="190" MaxWidth="280" VerticalAlignment="Center" AutomationProperties.Name="FOM A" />
+                    <Button Height="32" MinWidth="0" Width="38" Padding="0" Margin="10,0" Command="{Binding SwapCommand}"
+                            ToolTip="Swap the two FOMs" AutomationProperties.Name="Swap the two FOMs">
+                        <Path Data="M1,4 H14 M11,1 L14,4 11,7 M15,10 H2 M5,7 L2,10 5,13" StrokeThickness="1.6" Width="16" Height="14"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <TextBlock Style="{StaticResource QuietText}" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Run Text="with" /> <Run Text="B:" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                    </TextBlock>
+                    <ComboBox x:Name="RightPicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding Right}" DisplayMemberPath="DisplayName"
+                              Height="32" MinWidth="190" MaxWidth="280" VerticalAlignment="Center" AutomationProperties.Name="FOM B" />
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============ Comparison ============ -->
+        <Grid Grid.Row="1" Visibility="{Binding HasLoaded, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="272" MinWidth="200" MaxWidth="480" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="520" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Classes or interactions -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="12,12,12,8">
+                    <UniformGrid Rows="1" Margin="0,0,-6,8">
+                        <RadioButton Style="{StaticResource ChoiceChip}" Content="Object Classes" IsChecked="{Binding IsObjectsShown}" Height="30" />
+                        <RadioButton Style="{StaticResource ChoiceChip}" Content="Interactions" IsChecked="{Binding IsInteractionsShown}" Height="30" />
+                    </UniformGrid>
+                    <TextBox Height="32" VerticalContentAlignment="Center" Margin="0,0,0,8"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                             Tag="{Binding SearchPrompt}" AutomationProperties.Name="{Binding SearchPrompt}" />
+                    <ComboBox Height="32" ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}"
+                              DisplayMemberPath="Label" AutomationProperties.Name="Show" />
+                </StackPanel>
+
+                <DockPanel DockPanel.Dock="Top" Margin="16,0,12,4">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" Padding="4,1" Height="22"
+                            Foreground="{DynamicResource TextSecondary}" FontSize="{StaticResource FontSizeSmall}"
+                            Command="{Binding SortCommand}" ToolTip="{Binding SortTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="To Check" />
+                            <TextBlock Text=" ↓" Visibility="{Binding IsSortedByToCheck, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Style="{StaticResource QuietText}" FontSize="{StaticResource FontSizeSmall}" VerticalAlignment="Center"
+                               Text="{Binding ListHeading}" />
+                </DockPanel>
+
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource QuietText}" Margin="16,8" TextWrapping="Wrap"
+                           Text="Nothing matches. Clear the search or choose All."
+                           Visibility="{Binding HasNoMatches, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+
+                <ListBox x:Name="ClassList" Style="{StaticResource PlainList}" Padding="6,0"
+                         ItemsSource="{Binding Classes}" SelectedItem="{Binding SelectedClass}"
+                         SelectionChanged="List_SelectionChanged"
+                         AutomationProperties.Name="{Binding ListHeading}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Height" Value="44" />
+                            <Setter Property="Padding" Value="10,0,8,0" />
+                            <Setter Property="ToolTip" Value="{Binding Pair.QualifiedName}" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ComparedClassItem}">
+                            <!-- A FOM's name can be long, so it goes beside the parent and leaves the class name its full width. -->
+                            <DockPanel>
+                                <TextBlock x:Name="ToCheck" DockPanel.Dock="Right" Style="{StaticResource ToneText}"
+                                           FontSize="{StaticResource FontSizeSmall}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                           Text="{Binding Badge}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextPrimary}" />
+                                    <DockPanel>
+                                        <TextBlock x:Name="OnlyIn" DockPanel.Dock="Right" Style="{StaticResource ToneText}" Visibility="Collapsed"
+                                                   FontSize="{StaticResource FontSizeSmall}" Margin="8,0,0,0" Text="{Binding Badge}" />
+                                        <TextBlock Text="{Binding Parent}" FontSize="{StaticResource FontSizeSmall}"
+                                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondary}" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Pair.IsMatched}" Value="False">
+                                    <Setter TargetName="ToCheck" Property="Visibility" Value="Collapsed" />
+                                    <Setter TargetName="OnlyIn" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="1" HorizontalAlignment="Stretch"
+                          Background="{DynamicResource Divider}" ResizeBehavior="PreviousAndNext" />
+
+            <!-- The open class -->
+            <DockPanel Grid.Column="2" Visibility="{Binding HasComparison, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+                <DockPanel DockPanel.Dock="Top" Margin="20,14,20,0">
+                    <TextBox DockPanel.Dock="Right" Width="210" Height="32" VerticalAlignment="Top" VerticalContentAlignment="Center" Margin="12,0,0,4"
+                             Text="{Binding Comparison.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
+                             Tag="{Binding Comparison.SearchPrompt}" AutomationProperties.Name="{Binding Comparison.SearchPrompt}" />
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource PageTitle}" Text="{Binding OpenName}" ToolTip="{Binding OpenQualifiedName}" Margin="0,0,12,4" />
+                        <TextBlock Style="{StaticResource QuietText}" Text="{Binding MatchText}" VerticalAlignment="Center" Margin="0,0,12,4" />
+                        <Grid Margin="0,0,0,4">
+                            <ToggleButton x:Name="CounterpartButton" Height="32" MinWidth="170" Padding="12,0" HorizontalContentAlignment="Left"
+                                          IsChecked="{Binding IsCounterpartOpen}"
+                                          IsHitTestVisible="{Binding IsCounterpartOpen, Converter={x:Static conv:InverseBoolConverter.Instance}}"
+                                          ToolTip="{Binding CounterpartQualifiedName}"
+                                          AutomationProperties.Name="{Binding CounterpartName}">
+                                <TextBlock Text="{Binding CounterpartName, StringFormat={}{0}  ▾}" />
+                            </ToggleButton>
+                            <!-- The button ignores the mouse while this is open: the click that closes the popup would
+                                 otherwise reach the button and open it again. -->
+                            <Popup x:Name="CounterpartPopup" PlacementTarget="{Binding ElementName=CounterpartButton}" Placement="Bottom"
+                                   VerticalOffset="4" StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsCounterpartOpen}"
+                                   Opened="CounterpartPopup_Opened" PreviewKeyDown="CounterpartPopup_PreviewKeyDown">
+                                <Border Width="320" Padding="8" Background="{DynamicResource SurfaceAltBackground}"
+                                        BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
+                                        CornerRadius="{StaticResource ControlCornerRadius}">
+                                    <DockPanel>
+                                        <TextBox x:Name="CounterpartSearchBox" DockPanel.Dock="Top" Height="32" VerticalContentAlignment="Center" Margin="0,0,0,6"
+                                                 Text="{Binding CounterpartSearch, UpdateSourceTrigger=PropertyChanged}"
+                                                 Tag="{Binding CounterpartPrompt}" AutomationProperties.Name="{Binding CounterpartPrompt}" />
+                                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource QuietText}" Margin="8" Text="Nothing matches. Clear the search."
+                                                   Visibility="{Binding HasNoCounterparts, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}" />
+                                        <ListBox Style="{StaticResource PlainList}" MaxHeight="280" ItemsSource="{Binding Counterparts}" Focusable="False"
+                                                 ButtonBase.Click="Counterpart_Click">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                                    <Setter Property="Padding" Value="0" />
+                                                    <Setter Property="Focusable" Value="False" />
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:CounterpartOption}">
+                                                    <Button Style="{StaticResource SubtleButton}" Height="42" Padding="8,0" HorizontalContentAlignment="Stretch"
+                                                            ToolTip="{Binding QualifiedName}" AutomationProperties.Name="{Binding QualifiedName}"
+                                                            Command="{Binding DataContext.ChooseCounterpartCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                            CommandParameter="{Binding}">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{DynamicResource TextPrimary}" />
+                                                            <TextBlock Text="{Binding Parent}" FontSize="{StaticResource FontSizeSmall}"
+                                                                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondary}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </DockPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </WrapPanel>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource BodyText}" FontSize="14" TextWrapping="Wrap" Margin="20,6,20,0"
+                           Text="{Binding Summary}"
+                           Visibility="{Binding Summary, Converter={x:Static conv:StringEmptyToVisibilityConverter.Instance}}" />
+                <ContentControl Content="{Binding Comparison}" Focusable="False" />
+            </DockPanel>
+        </Grid>
+
+        <TextBlock Grid.Row="1" Style="{StaticResource BodyText}" Text="{Binding Problem}" TextWrapping="Wrap" Margin="20"
+                   Foreground="{DynamicResource StatusRemovedText}"
+                   Visibility="{Binding Problem, Converter={x:Static conv:NullToVisibilityConverter.Instance}}" />
+
+        <!-- Fewer than two FOMs: the whole screen says what to do first. -->
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460"
+                    Visibility="{Binding HasEnoughSources, Converter={x:Static conv:BoolToVisibilityConverter.Instance}, ConverterParameter=invert}">
+            <TextBlock Text="You need two FOMs to compare" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Margin="0,12,0,0" TextAlignment="Center" TextWrapping="Wrap" FontSize="14"
+                       Foreground="{DynamicResource TextSecondary}"
+                       Text="They can follow different standards, such as HLA 1.3 and IEEE 1516." />
+            <Button Style="{StaticResource AccentButton}" Content="Register FOM" Command="{Binding RegisterCommand}"
+                    Height="32" Padding="16,0" HorizontalAlignment="Center" Margin="0,16,0,0" />
+        </StackPanel>
+
+        <!-- Busy overlay -->
+        <Border Grid.RowSpan="2" Background="{DynamicResource Scrim}"
+                Visibility="{Binding IsBusy, Converter={x:Static conv:BoolToVisibilityConverter.Instance}}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Width="220" Height="6" />
+                <TextBlock Text="{Binding BusyMessage}" Margin="0,12,0,0" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

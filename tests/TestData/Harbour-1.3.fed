@@ -1,0 +1,63 @@
+;; Made-up test data: the invented Kestrel Bay harbour of Harbour-1516-2010.xml as an HLA 1.3 FED.
+;; Classes, attributes, interactions, parameters, transportation and order match version 1 of the
+;; 2010 file, with one deliberate quirk: Crew.Stevedore redeclares ShiftHours, which it already
+;; inherits from Crew. Harbour-1.3.omt is its companion.
+(FED
+  (Federation KestrelBayHarbour)
+  (FEDversion v1.3)
+  (spaces
+    (space QuaySpace
+      (dimension QuayZone)))
+  (objects
+    (class ObjectRoot
+      (attribute privilegeToDelete reliable timestamp)
+      (class Vessel
+        (attribute CallSign reliable timestamp)
+        (attribute PassengerCount reliable receive)
+        (attribute Draught best_effort receive)
+        (attribute Position best_effort receive QuaySpace)
+        (attribute MainCargo reliable receive))
+      (class Crew
+        (attribute CrewID reliable receive)
+        (attribute ShiftHours reliable receive)
+        (class Rigger
+          (attribute RigCertificate reliable receive)
+          (attribute YearsAtSea reliable receive))
+        (class Linesman
+          (attribute AssignedBerth reliable receive)
+          (attribute LinesHandled reliable receive))
+        (class Stevedore
+          (attribute ContainersMoved reliable receive)
+          (attribute ShiftHours reliable receive)))
+      (class Consignment
+        (attribute Manifest reliable timestamp)
+        (attribute ContainerCount reliable receive)
+        (attribute Remarks reliable receive))
+      (class Berth
+        (attribute BerthNumber reliable receive)
+        (attribute BollardLoads best_effort receive))
+      (class Crane
+        (attribute LiftCapacity reliable receive)
+        (class GantryCrane
+          (attribute Outreach reliable receive))
+        (class MobileCrane))))
+  (interactions
+    (class InteractionRoot reliable receive
+      (class PortMessage reliable receive
+        (parameter SentBy)
+        (class BerthRequest reliable timestamp
+          (parameter VesselCallSign)
+          (parameter RequestedBerth)
+          (parameter ArrivalDelay))
+        (class IncidentReport reliable receive
+          (parameter Location)
+          (parameter Urgency)
+          (class SpillReport reliable receive
+            (parameter Pollutant)
+            (parameter VolumeLitres))))
+      (class CargoEvent best_effort receive QuaySpace
+        (parameter ConsignmentNumber)
+        (class LoadingStarted best_effort receive
+          (parameter CraneNumber))
+        (class DischargeCompleted best_effort receive
+          (parameter ContainerTotal))))))
